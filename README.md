@@ -1,89 +1,65 @@
-# TaskTrackr (React Workshop Edition) — AI Context Guide
+# TaskTrackr
 
-> **Note for Claude / AI Assistants:** If you are reading this file to gain context about the project, know that this is an **educational, beginner-friendly React codebase**. It was intentionally stripped of all complex frameworks (Tailwind, Axios, Redux, Framer Motion) to teach students "Pure React" fundamentals. Do not introduce these external dependencies when suggesting code modifications unless explicitly requested by the user.
+TaskTrackr is a Kanban task board with a built-in Pomodoro timer, using a React 18 frontend and an Express and SQLite backend.
 
-## 🎯 Project Overview
-TaskTrackr is a full-stack task management and productivity application containing a Kanban board and a Pomodoro timer. 
-The current iteration of the frontend was purposefully refactored into a **React Crash Course / Workshop Environment**. 
+## Why I built it
 
-### 📚 Pedagogical Goals
-- Every core React feature is demonstrated in isolation.
-- The codebase is annotated heavily with `// LEARN:` comments explaining *why* React patterns are used (e.g., explaining `useEffect` dependencies, prop-drilling, and conditional rendering).
-- The CSS is entirely plain vanilla CSS utilizing custom properties (`var(--color-primary)`), emphasizing that you do not need utility classes to build beautiful UIs.
+I wanted a small full-stack project where I owned every layer, from the database schema to the timer logic in the browser. The codebase began as material for a React workshop, so the frontend is written with plain React, plain CSS and the browser `fetch` API, and it is annotated with `// LEARN:` comments (56 of them under `frontend/src`) that explain why each pattern is used.
 
-## 🛠️ Technology Stack & React Conventions
+## Screenshots
 
-### 1. Frontend Architecture
-- **React 18**: Features standard functional components and Hooks. No class components exist.
-- **React Router v6 (`react-router-dom`)**: Handles client-side navigation. Shows `<ProtectedRoute>` wrapping logic in `App.jsx`.
-- **CSS**: Pure vanilla CSS located in `src/index.css` controlling the entire design system.
-- **API Fetching**: Native browser `fetch()` API wrapper configured in `src/api/api.js`. (No Axios).
+![Kanban board](Kanban.png)
 
-### 2. Core React Patterns Used
-- **`useState`**: Extensively used across pages for controlled forms (`LoginPage.jsx`, `TaskModal.jsx`) and local UI state (e.g., active timer seconds in `PomodoroTimer.jsx`).
-- **`useEffect`**: Demonstrated heavily for:
-  - Initial data fetching (in Contexts).
-  - Managing `setInterval` for the Pomodoro timer countdown.
-  - Setting timeout auto-dismiss features in `Toast.jsx` (demonstrating cleanup functions).
-- **`useContext` (Global State)**: Solves prop-drilling by managing core data at the top of the tree:
-  - `AuthContext.jsx`: Handles user sessions and localStorage token persistence.
-  - `TaskContext.jsx`: Handles fetching, storing, and modifying the global `tasks` array.
-- **Props & Component Composition**: The Kanban board (`TaskBoard.jsx` → `TaskColumn.jsx` → `TaskCard.jsx`) dynamically passes state and mutation callbacks downwards.
+![Pomodoro timer](Pomodoro_timer.png)
 
-### 3. Backend Integration
-The backend is located in the `/nodejs-backend` folder.
-- **Stack**: Node.js, Express, SQLite.
-- **Port**: Runs on `http://localhost:8080`.
-- **Database Schema**: `tasks` table stores items with strict categories (`'upcoming'`, `'priority'`, `'in_progress'`, `'completed'`).
-- The frontend proxy logic assumes `http://localhost:8080/api` is used for all XHR requests.
+![Mobile layout](Mobile_UI.png)
 
-## 📂 Key File Structure to Understand
-```text
-frontend/src/
-├── api/
-│   └── api.js              # Native fetch wrapper replacing Axios.
-├── components/
-│   ├── focus/
-│   │   └── PomodoroTimer.jsx # Complex useEffect timer logic.
-│   ├── layout/
-│   │   ├── Navbar.jsx
-│   │   └── DashboardFooter.jsx # Reads global stats from TaskContext.
-│   └── tasks/
-│       ├── TaskBoard.jsx   # Renders the 4 status columns.
-│       ├── TaskColumn.jsx  # Receives filtered tasks as props.
-│       ├── TaskCard.jsx    # Pure presentation component for a single task.
-│       └── TaskModal.jsx   # Controlled form for Creating/Editing tasks.
-├── context/
-│   ├── AuthContext.jsx     # Provides 'user', 'login', 'logout'.
-│   └── TaskContext.jsx     # Provides 'tasks', 'fetchTasks', CRUD operations.
-├── pages/
-│   ├── LoginPage.jsx
-│   ├── RegisterPage.jsx
-│   ├── TasksPage.jsx       # The main application view.
-│   ├── FocusPage.jsx       # Displays Pomodoro and selected tasks.
-│   └── HistoryPage.jsx     # Displays raw JSON-like history of tasks.
-├── App.jsx                 # Routing logic and Context Providers.
-└── index.css               # The complete Design System styles.
-```
+## Features
 
-## 🚀 How to Run Locally
+- Register and log in with a name, email and password (passwords are hashed with bcryptjs).
+- A board with four columns: Priority, Upcoming, In Progress and Completed. Tasks can be created, edited and deleted through a modal form.
+- A Pomodoro timer with 25 minute work sessions, 5 minute short breaks and 15 minute long breaks. Finished sessions are saved through the API.
+- A focus page that shows the timer alongside your tasks, and a history page.
+- A footer that reads task statistics from the shared task state.
+- Toast messages, protected routes in `App.jsx`, and a layout that adapts to phone screens.
 
-Start the backend (Terminal 1):
+## How it works
+
+The frontend uses React Router for pages and two contexts, `AuthContext` and `TaskContext`, for the logged-in user and the task list. `frontend/src/api/api.js` wraps `fetch` and sends requests to `http://localhost:8080/api`. The backend is split into routes, controllers and a small promise-based SQLite wrapper in `config/database.js`, which creates the tables (`users`, `tasks`, `pomodoro_sessions`, `user_preferences`) when the server starts.
+
+## Getting started
+
+You need Node.js and npm. Start the backend first, in one terminal:
+
 ```bash
 cd nodejs-backend
 npm install
-npm run dev
+npm run dev        # serves the API on http://localhost:8080
 ```
 
-Start the frontend (Terminal 2):
+Then start the frontend in a second terminal:
+
 ```bash
 cd frontend
 npm install
-npm start
+npm start          # opens http://localhost:3000
 ```
 
-## 🤖 AI Prompting Instructions
-When modifying this repository:
-1. **Explain the "Why"**: Continue the pattern of leaving `// LEARN:` comments on new React concepts introduced.
-2. **Stick to Core APIs**: Do not install packages for things React/Browser natively supports (e.g., do not install `date-fns`, use `Intl.DateTimeFormat` or native `Date`).
-3. **Keep CSS Centralized**: Any new styling should be appended to `src/index.css` leveraging the existing color variables. Avoid inline `style={{}}` attributes unless dynamic calculating is required.
+The SQLite database file is created automatically the first time the backend runs.
+
+## Project structure
+
+```text
+frontend/src/     api, components (focus, layout, tasks), context, pages
+nodejs-backend/   server.js, routes, controllers, config/database.js
+API_REFERENCE.md  description of the API endpoints
+```
+
+## Limitations and status
+
+- There is no real authentication. Login returns the user record and the frontend stores it in `localStorage`. Task requests carry a `user_id` chosen by the client, and the server does not check it, so any client could read or change another user's tasks. For that reason I treat the app as something to run locally, and it should not be exposed on a network as it is.
+- `DATABASE_SETUP.md`, `sync_backend.bat` and the files in `database/` describe an earlier PHP and MySQL version of the backend. The running backend creates its own SQLite schema and does not use them.
+- The backend has some `.php`-style route aliases (for example `/api/tasks/get_tasks.php`) left from that earlier version.
+- There are no automated tests.
+
+Author: Abhyuday Gupta
